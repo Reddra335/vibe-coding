@@ -4,12 +4,30 @@ import mysql from 'mysql2/promise';
 import { env } from '../config/env';
 import * as schema from './schema';
 
-function createDbClient() {
-  if (!env.DATABASE_URL) {
+function createPool() {
+  if (env.DATABASE_URL) {
+    return mysql.createPool(env.DATABASE_URL);
+  }
+
+  if (!env.DB_NAME) {
     return null;
   }
 
-  const pool = mysql.createPool(env.DATABASE_URL);
+  return mysql.createPool({
+    host: env.DB_HOST,
+    port: env.DB_PORT,
+    user: env.DB_USER,
+    password: env.DB_PASSWORD,
+    database: env.DB_NAME,
+  });
+}
+
+function createDbClient() {
+  const pool = createPool();
+  if (!pool) {
+    return null;
+  }
+
   const db = drizzle({
     client: pool,
     schema,
@@ -25,7 +43,7 @@ export const pool = client?.pool ?? null;
 
 export function getDb() {
   if (!client) {
-    throw new Error('DATABASE_URL environment variable is not configured');
+    throw new Error('Database configuration is missing (set DB_HOST/DB_NAME or DATABASE_URL)');
   }
   return client.db;
 }
