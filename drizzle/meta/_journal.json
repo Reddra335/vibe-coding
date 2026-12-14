@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1797263239370,
+      "tag": "0000_heavy_dreaming_celestial",
+      "breakpoints": true
+    }
+  ]
+}
